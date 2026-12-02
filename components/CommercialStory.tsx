@@ -112,7 +112,27 @@ export default function CommercialStory() {
           </div>
           <div className="mt-8 flex flex-col gap-2 border-t border-white/25 pt-4 pr-14 text-xs text-white/75 sm:mt-12 sm:gap-3 sm:pt-5 sm:pr-0 sm:text-sm">
             <div className="flex flex-wrap gap-x-4 gap-y-1 font-semibold sm:gap-x-6"><span>Corte y plegado</span><span>Soldadura MIG/TIG</span><span>Fabricación a medida</span></div>
-            <p className="flex items-center gap-2 text-white/65"><MapPin className="h-4 w-4 shrink-0 text-[#f47b00]" aria-hidden="true" />{companyInfo.locality}, Santiago</p>
+            <div className="flex flex-col items-start gap-3 sm:flex-row sm:flex-wrap sm:items-center sm:gap-x-8">
+              <p className="flex items-center gap-2 text-white/65"><MapPin className="h-4 w-4 shrink-0 text-[#f47b00]" aria-hidden="true" />{companyInfo.locality}, Santiago</p>
+              <a
+                href={companyInfo.instagramHref}
+                target="_blank"
+                rel="noopener noreferrer"
+                aria-label="Visitar Instagram de N Proyectos, @nproyectosltda (abre en otra pestaña)"
+                className="group inline-flex min-h-11 items-center gap-3 rounded-lg border border-white/20 bg-white/5 py-2 pl-3 pr-4 text-white transition-colors hover:border-white/45 hover:bg-white/10 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-white motion-reduce:transition-none"
+              >
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" className="h-5 w-5 shrink-0 text-[#ffab57]" aria-hidden="true">
+                  <rect x="3" y="3" width="18" height="18" rx="5" />
+                  <circle cx="12" cy="12" r="4" />
+                  <circle cx="17.5" cy="6.5" r="1" fill="currentColor" stroke="none" />
+                </svg>
+                <span className="flex flex-col gap-0.5">
+                  <span className="text-xs font-medium text-white/80">Síguenos en Instagram</span>
+                  <span className="text-sm font-semibold tracking-normal">{companyInfo.instagramHandle}</span>
+                </span>
+                <ArrowUpRight className="ml-2 h-4 w-4 shrink-0 text-white/70 group-hover:text-white" aria-hidden="true" />
+              </a>
+            </div>
             <p className="pl-6 text-[9px] leading-4 text-white/55">Imagen ilustrativa · no representa un trabajo de N Proyectos</p>
           </div>
         </div>

@@ -27,6 +27,8 @@ export const companyInfo = {
   country: "CL",
   serviceArea: "Santiago y Región Metropolitana, Chile",
   whatsappHref: salesContact.whatsappHref,
+  instagramHref: "https://www.instagram.com/nproyectosltda/",
+  instagramHandle: "@nproyectosltda",
   mapsEmbed:
     "https://www.google.com/maps?q=Av.+Yungay+743,+La+Granja,+Chile&output=embed",
 };
