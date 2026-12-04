@@ -8,18 +8,48 @@ const hash = (value: string) => createHash("sha256").update(value).digest("hex")
 export const metricsEnabled = () => process.env.COMMERCIAL_METRICS_ENABLED === "1";
 const environment = () => process.env.VERCEL_ENV ?? "local";
 
-export function reportKeyConfigured() {
-  return /^[a-z0-9_-]{1,64}$/.test(process.env.COMMERCIAL_REPORT_USER ?? "") &&
-    /^[a-f0-9]{64}$/i.test(process.env.COMMERCIAL_REPORT_KEY_SHA256 ?? "");
+type ReportUser = { user: string; keySha256: string };
+const validUser = (value: unknown): value is string => typeof value === "string" && /^[a-z0-9_-]{1,64}$/.test(value);
+const validHash = (value: unknown): value is string => typeof value === "string" && /^[a-f0-9]{64}$/i.test(value);
+
+function reportUsers(): ReportUser[] {
+  const users: ReportUser[] = [];
+  // Keep the owner's existing access independent of additional panel accounts.
+  const owner = process.env.COMMERCIAL_REPORT_USER;
+  const ownerHash = process.env.COMMERCIAL_REPORT_KEY_SHA256;
+  if (validUser(owner) && validHash(ownerHash)) users.push({ user: owner, keySha256: ownerHash });
+  const raw = process.env.COMMERCIAL_REPORT_USERS_JSON;
+  if (!raw || raw.length > 16_384) return users;
+  try {
+    const extra: unknown = JSON.parse(raw);
+    if (!Array.isArray(extra) || extra.length > 50) return users;
+    const seen = new Set(users.map((entry) => entry.user));
+    const additional: ReportUser[] = [];
+    for (const entry of extra) {
+      if (!entry || typeof entry !== "object" || !validUser(entry.user) || !validHash(entry.keySha256) || seen.has(entry.user)) return users;
+      seen.add(entry.user);
+      additional.push({ user: entry.user, keySha256: entry.keySha256 });
+    }
+    return [...users, ...additional];
+  } catch { return users; }
 }
+
+export const reportKeyConfigured = () => reportUsers().length > 0;
 
 export function authorizedReport(request: Request) {
   const supplied = request.headers.get("authorization") ?? "";
-  if (!reportKeyConfigured() || !/^Bearer [A-Za-z0-9_-]{32,128}$/.test(supplied)) return false;
-  const user = request.headers.get("x-report-user") ?? "";
-  const validUser = timingSafeEqual(Buffer.from(hash(user), "hex"), Buffer.from(hash(process.env.COMMERCIAL_REPORT_USER!), "hex"));
-  const validKey = timingSafeEqual(Buffer.from(hash(supplied.slice(7)), "hex"), Buffer.from(process.env.COMMERCIAL_REPORT_KEY_SHA256!, "hex"));
-  return validUser && validKey;
+  const users = reportUsers();
+  if (!users.length || !/^Bearer [A-Za-z0-9_-]{32,128}$/.test(supplied)) return false;
+  const suppliedUserHash = Buffer.from(hash(request.headers.get("x-report-user") ?? ""), "hex");
+  const suppliedKeyHash = Buffer.from(hash(supplied.slice(7)), "hex");
+  let authorized = 0;
+  // Evaluate every configured account, without revealing which username matched.
+  for (const entry of users) {
+    const userMatches = timingSafeEqual(suppliedUserHash, Buffer.from(hash(entry.user), "hex"));
+    const keyMatches = timingSafeEqual(suppliedKeyHash, Buffer.from(entry.keySha256, "hex"));
+    authorized |= Number(userMatches) & Number(keyMatches);
+  }
+  return authorized === 1;
 }
 
 function database() {

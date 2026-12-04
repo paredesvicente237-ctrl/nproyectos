@@ -1,12 +1,13 @@
 # Reporte privado de consultas web
 
-Ruta `/mi-reporte`, sin enlaces públicos ni inclusión en sitemap. La privacidad depende de la clave, no de ocultar la dirección. El endpoint de datos acepta solo peticiones del mismo origen y una clave aleatoria de al menos 32 caracteres en `Authorization: Bearer`, verificada contra SHA-256 mediante comparación constante. Sin cookies ni sesiones nuevas: no altera el Cotizador VA. La clave permanece en memoria del formulario, no se escribe en URL, cookies ni almacenamiento web; recargar/cerrar limpia el reporte. Solo servidor conoce el hash configurado. HTTPS obligatorio en despliegue.
+Ruta `/mi-reporte`, enlazada como «Panel privado» en el pie de página y excluida del sitemap. La privacidad depende de la clave, no de ocultar la dirección. El endpoint de datos acepta solo peticiones del mismo origen y una clave aleatoria de al menos 32 caracteres en `Authorization: Bearer`, verificada contra SHA-256 mediante comparación constante. Sin cookies ni sesiones nuevas: no altera el Cotizador VA. La clave permanece en memoria del formulario, no se escribe en URL, cookies ni almacenamiento web; recargar/cerrar limpia el reporte. Solo servidor conoce el hash configurado. HTTPS obligatorio en despliegue.
 
-## Activación pendiente (no publicar sin autorización)
+## Configuración segura
 
 - `COMMERCIAL_METRICS_ENABLED=1`, servidor. Apagado por defecto.
 - `COMMERCIAL_REPORT_USER=vicente`, servidor. El reporte exige usuario y clave; no comparte usuarios con el Cotizador VA.
 - `COMMERCIAL_REPORT_KEY_SHA256`: SHA-256 de una clave aleatoria de 32 bytes en base64url. Generarla y entregarla mediante almacenamiento privado aprobado, nunca Git ni chat. Renovar la clave cambiando el hash; ninguna contraseña del Cotizador debe tocarse.
+- `COMMERCIAL_REPORT_USERS_JSON`: lista opcional de accesos adicionales, con objetos `{ "user": "nombre", "keySha256": "hash SHA-256" }`. Cada usuario utiliza una clave aleatoria propia de 32 bytes; nunca guardar contraseñas elegidas por personas usando SHA-256 simple. Solo servidor, variable secreta en Vercel y sin nombres/valores reales en Git. Los accesos tienen la misma lectura del panel, sin permisos sobre el Cotizador. Para revocar uno, quitar su entrada y redesplegar. Se rechaza toda la lista adicional si es inválida, tiene duplicados o intenta reemplazar al propietario; el acceso original se conserva. Entregar cada clave en un archivo privado individual para no divulgar las de los demás.
 - `AI_ASSISTANT_DATABASE_URL`: usar exclusivamente Neon independiente del asesor. No existe fallback a `DATABASE_URL`.
 - Validar persistencia, deduplicación y separación de ambientes con la base de Preview antes de producción. No se creó ni contrató ningún servicio.
 

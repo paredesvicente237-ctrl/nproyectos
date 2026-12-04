@@ -50,6 +50,28 @@ await check("la clave privada se verifica y falla cerrada", () => {
   assert.equal(server.authorizedReport(request()), false);
   env.COMMERCIAL_REPORT_KEY_SHA256 = hash;
 });
+await check("usuarios adicionales tienen claves individuales y no reemplazan al propietario", () => {
+  const accounts = ["juancarlos", "nicolas", "marcela"].map((user) => ({ user, secret: randomBytes(32).toString("base64url") }));
+  const config = accounts.map(({ user, secret }) => ({ user, keySha256: createHash("sha256").update(secret).digest("hex") }));
+  env.COMMERCIAL_REPORT_USERS_JSON = JSON.stringify(config);
+  assert.equal(server.authorizedReport(request()), true);
+  for (const account of accounts) {
+    assert.equal(server.authorizedReport(request(account.secret, account.user)), true);
+    assert.equal(server.authorizedReport(request(secret, account.user)), false);
+    assert.equal(server.authorizedReport(request(account.secret, "vicente")), false);
+    assert.equal(server.authorizedReport(request(account.secret, "desconocido")), false);
+  }
+  assert.equal(server.authorizedReport(request(accounts[0].secret, accounts[1].user)), false);
+  env.COMMERCIAL_REPORT_USERS_JSON = JSON.stringify(config.slice(1));
+  assert.equal(server.authorizedReport(request(accounts[0].secret, accounts[0].user)), false);
+  assert.equal(server.authorizedReport(request(accounts[1].secret, accounts[1].user)), true);
+  for (const invalid of ["not-json", "null", "{}", JSON.stringify([config[0], config[0]]), JSON.stringify([{ user: "vicente", keySha256: config[0].keySha256 }]), JSON.stringify([{ ...config[0], keySha256: "invalid" }]), JSON.stringify([config[0], { user: "INVALID", keySha256: config[1].keySha256 }]), "x".repeat(16_385)]) {
+    env.COMMERCIAL_REPORT_USERS_JSON = invalid;
+    assert.equal(server.authorizedReport(request(accounts[0].secret, accounts[0].user)), false);
+    assert.equal(server.authorizedReport(request()), true);
+  }
+  delete env.COMMERCIAL_REPORT_USERS_JSON;
+});
 await check("guarda solo hashes, usa la base aislada y deduplica por evento", async () => {
   const id = randomUUID(), session = randomUUID();
   await server.recordCommercialEvent("whatsapp_click", id, "/", session);
