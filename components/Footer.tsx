@@ -49,6 +49,14 @@ export default function Footer() {
         <div className="mt-8 flex flex-col gap-2 border-t border-[#dedbd7] pt-6 text-xs text-slate-600 sm:flex-row sm:items-center sm:justify-between">
           <p>&copy; {new Date().getFullYear()} {companyInfo.legalName}. Todos los derechos reservados.</p>
           <div className="flex flex-wrap items-center gap-x-5 gap-y-2">
+            <Link
+              href="/mi-reporte"
+              prefetch={false}
+              rel="nofollow"
+              className="inline-flex min-h-10 items-center text-xs text-slate-600 underline underline-offset-4 hover:text-[#a94f00] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#a94f00]"
+            >
+              Panel privado
+            </Link>
             <AnalyticsPreferencesButton />
             <Link href="/privacidad" className="text-xs text-slate-600 underline underline-offset-4 hover:text-[#a94f00]">
               Privacidad
