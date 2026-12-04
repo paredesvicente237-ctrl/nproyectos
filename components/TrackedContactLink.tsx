@@ -2,6 +2,7 @@
 
 import type { AnchorHTMLAttributes, MouseEvent } from "react";
 import { trackGaEvent } from "@/lib/analytics";
+import { trackCommercialAction } from "@/lib/commercialMetricsClient";
 
 type ContactChannel = "whatsapp" | "email" | "phone";
 
@@ -13,6 +14,8 @@ export default function TrackedContactLink({ channel, onClick, ...props }: Track
   const handleClick = (event: MouseEvent<HTMLAnchorElement>) => {
     onClick?.(event);
     if (event.defaultPrevented) return;
+    if (channel === "whatsapp") trackCommercialAction("whatsapp_click");
+    if (channel === "email") trackCommercialAction("email_click");
 
     trackGaEvent("contact_click", {
       contact_method: channel,

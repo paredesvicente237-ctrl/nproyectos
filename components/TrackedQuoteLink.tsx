@@ -3,6 +3,7 @@
 import Link, { type LinkProps } from "next/link";
 import type { AnchorHTMLAttributes, MouseEvent, ReactNode } from "react";
 import { trackGaEvent } from "@/lib/analytics";
+import { trackCommercialAction } from "@/lib/commercialMetricsClient";
 
 type TrackedQuoteLinkProps = Omit<AnchorHTMLAttributes<HTMLAnchorElement>, "href" | "onClick" | "children"> &
   Pick<LinkProps, "href"> & {
@@ -16,6 +17,7 @@ export default function TrackedQuoteLink({ location, serviceType = "general", on
   const handleClick = (event: MouseEvent<HTMLAnchorElement>) => {
     onClick?.(event);
     if (event.defaultPrevented) return;
+    trackCommercialAction("quote_click");
 
     trackGaEvent("quote_cta_click", {
       cta_location: location,

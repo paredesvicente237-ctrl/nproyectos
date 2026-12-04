@@ -2,6 +2,7 @@ import { NextResponse } from "next/server";
 import { Resend } from "resend";
 import { salesContact } from "@/components/siteData";
 import { isPublicApiRateLimited, isSameOriginRequest } from "@/lib/publicApiSecurity";
+import { recordCommercialEvent } from "@/lib/commercialMetrics";
 
 export const dynamic = "force-dynamic";
 
@@ -126,6 +127,12 @@ export async function POST(request: Request) {
       return NextResponse.json({ error: "No fue posible enviar el formulario. Inténtalo más tarde o contacta directamente a ventas." }, { status: 502 });
     }
 
+    try {
+      await recordCommercialEvent("form_accepted", submissionId, "/");
+    } catch {
+      // The email was accepted; never make the visitor retry it because measurement failed.
+      console.error("commercial_form_metric_write_failed");
+    }
     return NextResponse.json({ sent: true });
   } catch {
     return NextResponse.json({ error: "No fue posible enviar el formulario. Inténtalo más tarde o contacta directamente a ventas." }, { status: 502 });

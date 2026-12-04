@@ -20,7 +20,7 @@ export default function PrivacyPage() {
         <div className="mx-auto max-w-3xl">
           <p className="mb-4 border-l-2 border-blue-700 pl-3 text-sm font-semibold text-blue-800">N Proyectos Ltda</p>
           <h1 className="text-4xl leading-tight sm:text-5xl">Política de privacidad</h1>
-          <p className="mt-4 text-sm text-slate-500">Última actualización: 3 de noviembre de 2026</p>
+          <p className="mt-4 text-sm text-slate-500">Última actualización: 4 de diciembre de 2026</p>
           <p className="mt-6 max-w-2xl text-base leading-7 text-slate-700">
             Esta política explica qué información se procesa cuando visitas nproyectos.cl, usas sus formularios de contacto o conversas con el asesor comercial con inteligencia artificial.
           </p>
@@ -74,6 +74,7 @@ export default function PrivacyPage() {
 
             <section aria-labelledby="retencion">
               <h2 id="retencion" className="text-2xl">Conservación y seguridad</h2>
+              <p className="mt-3">Si aceptas la medición, registramos visitas a páginas públicas y clics en cotizar, correo y WhatsApp. Usamos un identificador aleatorio de navegador con vencimiento a los 90 días y otro por pestaña, conservados como hashes en el servidor, junto con la ruta pública sin parámetros. Para estimar navegadores activos recientemente, se envía una señal como máximo una vez por minuto mientras la pestaña está visible y registra actividad. La presencia vence a los 5 minutos. No guardamos textos de solicitudes ni datos de contacto en estos registros; los navegadores medidos no equivalen a personas identificadas. Los formularios aceptados por el servicio de correo se cuentan por separado como registro operativo de envío. El reporte privado, separado del Cotizador VA, consulta los últimos 90 días; los registros anteriores se eliminan en la siguiente escritura o consulta del reporte. Si el sistema queda inactivo, la eliminación se ejecutará al reanudarse su uso. Abrir WhatsApp o el correo no confirma que hayas enviado un mensaje.</p>
               <p className="mt-3">
                 N Proyectos no almacena el contenido de las conversaciones del asesor en su base de datos. La aplicación conserva temporalmente contadores y hashes técnicos para aplicar controles contra abuso; sus registros se eliminan al vencer o al ejecutarse la limpieza periódica. Si envías una solicitud, la información queda en el correo de ventas para atenderla y cumplir obligaciones aplicables; la empresa debe mantener un plazo interno de revisión y eliminación de esos correos.
               </p>

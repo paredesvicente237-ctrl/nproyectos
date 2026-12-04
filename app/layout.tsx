@@ -3,6 +3,7 @@ import localFont from "next/font/local";
 import { Analytics } from "@vercel/analytics/next";
 import { companyInfo } from "@/components/siteData";
 import GoogleAnalyticsConsent from "@/components/GoogleAnalyticsConsent";
+import CommercialTrafficTracker from "@/components/CommercialTrafficTracker";
 import "./globals.css";
 
 const outfit = localFont({
@@ -94,6 +95,7 @@ export default function RootLayout({
         {children}
         <Analytics />
         <GoogleAnalyticsConsent />
+        <CommercialTrafficTracker />
       </body>
     </html>
   );

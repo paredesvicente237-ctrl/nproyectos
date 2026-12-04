@@ -1,5 +1,6 @@
 export const GA_MEASUREMENT_ID = process.env.NEXT_PUBLIC_GA_MEASUREMENT_ID?.trim() ?? "";
 export const ANALYTICS_CONSENT_KEY = "nproyectos-analytics-consent-v1";
+export const ANALYTICS_CONSENT_CHANGED_EVENT = "nproyectos:analytics-consent-changed";
 
 type GtagArguments = [string, ...unknown[]];
 
@@ -37,6 +38,7 @@ export function saveAnalyticsConsent(value: "granted" | "denied") {
   } catch {
     // The current page can still honor the choice if storage is unavailable.
   }
+  window.dispatchEvent(new Event(ANALYTICS_CONSENT_CHANGED_EVENT));
 }
 
 export function updateGoogleConsent(value: "granted" | "denied") {

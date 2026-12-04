@@ -22,6 +22,7 @@ import Link from "next/link";
 import { FormEvent, useEffect, useMemo, useRef, useState } from "react";
 import { salesContact } from "@/components/siteData";
 import { trackGaEvent } from "@/lib/analytics";
+import { trackCommercialAction } from "@/lib/commercialMetricsClient";
 
 type PublicSalesAssistantProps = {
   initialService?: string;
@@ -439,6 +440,7 @@ export default function PublicSalesAssistant({ initialService = "", compactOnMob
     trackGaEvent("assistant_whatsapp_opened", {
       service_type: serviceTypeForText(lead.service) || serviceType,
     });
+    trackCommercialAction("assistant_whatsapp");
     const phone = salesContact.phoneInternational.replace(/\D/g, "");
     window.location.assign(`https://wa.me/${phone}?text=${encodeURIComponent(message)}`);
   };
@@ -707,7 +709,7 @@ export default function PublicSalesAssistant({ initialService = "", compactOnMob
                   <button type="button" onClick={openLeadForm} className="inline-flex min-h-8 items-center gap-1.5 text-xs font-semibold text-blue-800 hover:text-blue-950 focus-visible:outline focus-visible:outline-2 focus-visible:outline-blue-700">
                     <FileCheck2 className="h-4 w-4" aria-hidden="true" /> Preparar solicitud
                   </button>
-                  <a href={salesContact.whatsappHref} target="_blank" rel="noopener noreferrer" className="inline-flex min-h-8 items-center gap-1.5 text-xs font-medium text-slate-500 hover:text-slate-900 focus-visible:outline focus-visible:outline-2 focus-visible:outline-blue-700">
+                  <a href={salesContact.whatsappHref} target="_blank" rel="noopener noreferrer" onClick={() => trackCommercialAction("whatsapp_click")} className="inline-flex min-h-8 items-center gap-1.5 text-xs font-medium text-slate-500 hover:text-slate-900 focus-visible:outline focus-visible:outline-2 focus-visible:outline-blue-700">
                     <MessageCircle className="h-3.5 w-3.5" aria-hidden="true" /> WhatsApp
                   </a>
                 </div>

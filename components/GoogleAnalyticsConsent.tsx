@@ -3,6 +3,7 @@
 import { useEffect, useRef, useState } from "react";
 import { usePathname } from "next/navigation";
 import Link from "next/link";
+import { isPublicCommercialPath } from "@/lib/commercialMetricTypes";
 import {
   GA_MEASUREMENT_ID,
   isValidGaMeasurementId,
@@ -109,7 +110,7 @@ export default function GoogleAnalyticsConsent() {
     setShowPreferences(false);
   };
 
-  if (!isValidGaMeasurementId() || !resolvedChoice) return null;
+  if (!resolvedChoice || (!isValidGaMeasurementId() && !isPublicCommercialPath(pathname))) return null;
 
   const isOpen = showPreferences || choice === null;
   if (!isOpen) return null;
@@ -122,7 +123,7 @@ export default function GoogleAnalyticsConsent() {
     >
       <p className="text-xs font-semibold text-slate-950 sm:text-sm">Preferencias de medición</p>
       <p className="mt-1.5 text-xs leading-5 text-slate-600 sm:mt-2 sm:text-sm sm:leading-6">
-        Google Analytics puede usar cookies para medir el uso del sitio. Solo se activa si aceptas. No enviamos datos de formularios a Analytics. <Link href="/privacidad" className="font-semibold text-blue-800 underline underline-offset-2">Política de privacidad</Link>.
+        Solo si aceptas, medimos visitas, actividad reciente y clics de contacto en este sitio. Google Analytics también puede usar cookies. No enviamos nombres, mensajes ni datos de formularios a la medición. <Link href="/privacidad" className="font-semibold text-blue-800 underline underline-offset-2">Política de privacidad</Link>.
       </p>
       <div className="mt-2.5 flex flex-wrap gap-2 sm:mt-4">
         <button type="button" onClick={() => saveChoice("granted")} className="btn-primary !min-h-9 !px-3 !py-1.5 !text-xs sm:!min-h-10 sm:!px-4 sm:!py-2">

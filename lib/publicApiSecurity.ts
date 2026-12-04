@@ -86,7 +86,7 @@ function checkLocalRateLimit(key: string, maxHits: number, windowSeconds: number
 
 export async function isPublicApiRateLimited(
   request: Request,
-  scope: "chat" | "chat-session" | "lead" | "contact",
+  scope: "chat" | "chat-session" | "lead" | "contact" | "commercial-metrics" | "commercial-report" | "commercial-traffic" | "commercial-presence",
   maxHits: number,
   windowSeconds: number,
   identity?: string,
