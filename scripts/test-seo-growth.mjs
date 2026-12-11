@@ -3,7 +3,7 @@ import assert from "node:assert/strict";
 const base = new URL(process.env.BASE_URL ?? "http://127.0.0.1:3193");
 assert.ok(["localhost", "127.0.0.1", "::1"].includes(base.hostname), "Estas pruebas se ejecutan solo en una vista local.");
 const pages = new Map();
-for (const path of ["/productos/panel-perforado", "/servicios/fabricacion-metalmecanica", "/recursos-industriales/panel-acustico-y-celosia-industrial"]) {
+for (const path of ["/productos/panel-perforado", "/servicios/fabricacion-metalmecanica", "/servicios/corte-plegado-planchas", "/recursos-industriales/panel-acustico-y-celosia-industrial"]) {
   const response = await fetch(new URL(path, base));
   assert.equal(response.status, 200, path);
   const html = await response.text();
@@ -31,7 +31,13 @@ console.log("OK metadatos específicos, preguntas comerciales, datos estructurad
 const fabrication = pages.get("/servicios/fabricacion-metalmecanica");
 assert.match(fabrication, /<title>Fabricación metalmecánica y acero inoxidable en Santiago \| N Proyectos<\/title>/);
 assert.match(fabrication, /<meta name="description" content="Fabricación metalmecánica a medida en Santiago\./);
-console.log("OK intención metalmecánica y acero inoxidable conservados en metadatos");
+assert.match(fabrication, /<h3[^>]*>Cubiertas de acero inoxidable a medida<\/h3>/);
+assert.match(fabrication, /<p[^>]*>Si necesitas fabricar un ducto de acero inoxidable/);
+const corte = pages.get("/servicios/corte-plegado-planchas");
+assert.match(corte, /<title>Corte y plegado en Santiago \| Corte láser \| N Proyectos<\/title>/);
+assert.match(corte, /<p[^>]*>[^<]*corte láser de acero inoxidable/);
+assert.match(corte, /<p[^>]*>Por ejemplo, para cotizar una bandeja plegada/);
+console.log("OK corte y fabricación: títulos conservados y orientación visible para cotizar acero inoxidable");
 const guide = pages.get("/recursos-industriales/panel-acustico-y-celosia-industrial");
 assert.ok(guide.includes("Panel metálico perforado para muros y cielos"));
 assert.ok(guide.includes('href="/productos/panel-perforado"'));

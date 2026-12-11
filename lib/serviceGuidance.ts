@@ -11,7 +11,7 @@ type ServiceGuidance = {
 export const serviceGuidance: Record<string, ServiceGuidance | undefined> = {
   "corte-plegado-planchas": {
     heading: "Servicio de corte y plegado de planchas en Santiago",
-    introduction: "Si buscas un servicio de corte y plegado para piezas metálicas, puedes enviarnos un plano, archivo de corte o medidas. En N Proyectos revisamos cada requerimiento desde La Granja, Santiago. Según la geometría, el material y el espesor, la solicitud puede considerar corte láser, guillotina, plegado o una combinación de procesos; la factibilidad se confirma para cada proyecto.",
+    introduction: "En nuestro taller de La Granja, Santiago, puedes cotizar el corte láser de acero inoxidable para piezas con perforaciones o contornos según plano. Si la pieza lleva dobleces, también evaluamos el plegado. Para cortes rectos revisamos si conviene usar guillotina, según el material y el espesor de la plancha.",
     checklist: [
       "Plano, archivo de corte o croquis con medidas y unidades.",
       "Material, espesor de la plancha y cantidad de piezas.",
@@ -21,7 +21,7 @@ export const serviceGuidance: Record<string, ServiceGuidance | undefined> = {
     ],
     applications: [
       { title: "Corte láser de piezas metálicas", text: "Puedes consultar por piezas planas, recortes o perforaciones a partir de un plano o archivo de corte. Comparte el material, espesor, dimensiones y cantidad; revisaremos la geometría y la factibilidad antes de cotizar." },
-      { title: "Corte y plegado de acero inoxidable", text: "Para cubiertas, mobiliario y componentes inoxidables, indica el material especificado, espesor, medidas y terminación. Revisamos el corte y los pliegues necesarios para obtener la forma solicitada, sin asumir una calidad de acero ni una capacidad de máquina no confirmadas." },
+      { title: "Corte y plegado de acero inoxidable", text: "Por ejemplo, para cotizar una bandeja plegada, dibuja la base, anota su largo y ancho y marca la altura de los bordes. Si lleva perforaciones, señala dónde van. Con ese croquis, la cantidad de bandejas y el espesor de la plancha, si lo conoces, podemos revisar el trabajo sin pedirte un plano de fabricación para la primera consulta." },
       { title: "Perfiles y canales en acero carbono o galvanizado", text: "Comparte la sección o forma que buscas, el largo y la cantidad. Un croquis, muestra o fotografía puede ayudar a revisar el desarrollo de la plancha y la secuencia de plegado." },
       { title: "Bandejas, paneles y piezas según plano", text: "Si la pieza necesita perforaciones, recortes, pliegues o soldadura posterior, incluye el diseño completo. Así se puede revisar el proceso de corte y la relación entre las medidas de la pieza plana y del componente terminado." },
     ],
@@ -37,7 +37,7 @@ export const serviceGuidance: Record<string, ServiceGuidance | undefined> = {
   },
   "fabricacion-metalmecanica": {
     heading: "Fabricación metalmecánica desde una pieza hasta un conjunto",
-    introduction: "La fabricación puede comenzar con un plano definido o con una necesidad de reposición, soporte o desarrollo. Revisamos el uso de la pieza y los procesos necesarios para integrar corte, plegado, armado y soldadura. Puedes consultar por componentes, estructuras, gabinetes, ductería y soluciones a medida desde nuestro taller en La Granja, Santiago.",
+    introduction: "Fabricamos piezas en acero inoxidable a medida en La Granja, Santiago: desde una cubierta para un mesón hasta un ducto que debe encajar en una instalación existente. También trabajamos otros metales. Puedes partir de un plano o mostrarnos qué pieza necesitas reponer; revisamos sus medidas y definimos qué partes requieren corte, plegado o soldadura.",
     checklist: [
       "Uso del componente, equipo o conjunto que necesitas fabricar.",
       "Plano, croquis, muestra o fotografías con dimensiones de referencia.",
@@ -46,8 +46,8 @@ export const serviceGuidance: Record<string, ServiceGuidance | undefined> = {
       "Ubicación del proyecto y fecha requerida para evaluar el alcance.",
     ],
     applications: [
-      { title: "Fabricación en acero inoxidable", text: "El servicio contempla cubiertas, mobiliario y componentes metálicos a medida. Para revisar tu solicitud, envía la función de la pieza, material especificado, espesor, terminación y dimensiones; no es necesario partir de un producto estándar del catálogo." },
-      { title: "Gabinetes, bandejas y ductería metálica", text: "Estos conjuntos pueden reunir piezas cortadas, plegadas y soldadas. Indica medidas interiores y exteriores, uniones, accesos o puntos de fijación definidos en el proyecto para delimitar qué se necesita fabricar." },
+      { title: "Cubiertas de acero inoxidable a medida", text: "Para una cubierta, envía el largo y el fondo del mesón. Marca qué bordes quedan contra el muro, cuáles quedan a la vista y si hay recortes que debamos respetar. Una foto del lugar ayuda a entender el montaje y a conversar sobre la terminación." },
+      { title: "Gabinetes, bandejas y ductería metálica", text: "Si necesitas fabricar un ducto de acero inoxidable, indica la forma y las medidas de las dos bocas, la distancia entre ellas y cómo se conecta a los tramos existentes. Para un gabinete o una bandeja, señala las dimensiones útiles y los puntos de fijación." },
       { title: "Reposición de piezas y prototipos", text: "Una muestra o fotografías con medidas pueden ayudar a evaluar un componente de reposición o un desarrollo especial. Antes de fabricar se revisan el uso, las dimensiones críticas y los antecedentes que falten para definir el trabajo." },
     ],
     faqs: [
