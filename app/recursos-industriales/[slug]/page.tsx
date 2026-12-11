@@ -45,6 +45,9 @@ export default async function IndustrialResourcePage({ params }: ResourcePagePro
   if (!resource) notFound();
 
   const service = servicesBySlug[resource.serviceSlug];
+  const updatedDate = new Intl.DateTimeFormat("es-CL", {
+    dateStyle: "long", timeZone: "America/Santiago",
+  }).format(new Date(`${resource.updatedAt}T12:00:00-03:00`));
   const relatedProducts = (resource.productSlugs ?? [])
     .map((productSlug) => products.find((product) => product.slug === productSlug))
     .filter((product): product is (typeof products)[number] => Boolean(product));
@@ -95,7 +98,7 @@ export default async function IndustrialResourcePage({ params }: ResourcePagePro
               <p className="eyebrow !text-orange-300 before:!bg-orange-500">Guía práctica · {service.shortName}</p>
               <h1 className="mt-4 max-w-4xl text-balance text-4xl font-semibold tracking-[-.05em] sm:text-6xl">{resource.title}</h1>
               <p className="mt-5 max-w-3xl text-base leading-7 text-white/75 sm:text-lg">{resource.summary}</p>
-              <p className="mt-5 text-xs text-white/55">Actualizada el 25 de noviembre de 2026 · Contenido orientativo</p>
+              <p className="mt-5 text-xs text-white/55">Actualizada el <time dateTime={resource.updatedAt}>{updatedDate}</time> · Contenido orientativo</p>
             </div>
           </header>
 

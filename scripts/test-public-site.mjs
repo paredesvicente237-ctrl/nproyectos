@@ -79,6 +79,11 @@ await check("acero inoxidable destacado en portada y servicios", async () => {
   for (const path of ["/servicios/fabricacion-metalmecanica", "/servicios/corte-plegado-planchas", "/servicios/soldadura-mig-tig"]) {
     assert.ok(pageHtml.get(path)?.toLowerCase().includes("acero inoxidable"), `Falta acero inoxidable en ${path}.`);
   }
+  for (const path of ["/servicios/fabricacion-metalmecanica", "/servicios/soldadura-mig-tig"]) {
+    const html = pageHtml.get(path);
+    assert.match(html, /<title>[^<]*acero inoxidable[^<]*<\/title>/i, `Falta acero inoxidable en el título de ${path}.`);
+    assert.match(html, /<meta name="description" content="[^"]*acero inoxidable/i, `Falta acero inoxidable en la descripción de ${path}.`);
+  }
 });
 
 await check("cobertura industrial enlazada y sin páginas de relleno", async () => {

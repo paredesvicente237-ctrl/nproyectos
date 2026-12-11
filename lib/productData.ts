@@ -213,9 +213,9 @@ export const products: Product[] = [
     code: "NPerfAB",
     category: "Acústica",
     datasheet: "/fichas-tecnicas/panel-perforado-nperfab.pdf",
-    seoTitle: "Panel metálico perforado NPerfAB para revestimiento acústico | N Proyectos",
+    seoTitle: "Panel metálico perforado acústico en Chile | N Proyectos",
     seoDescription:
-      "Panel metálico perforado para revestir muros y cielos acústicos en recintos industriales y comerciales. Acero galvanizado o inoxidable, a medida.",
+      "Cotiza paneles metálicos perforados para muros y cielos acústicos en Santiago. Acero galvanizado o inoxidable, a medida. Descarga la ficha NPerfAB.",
     description:
       "Panel metálico perforado para revestimiento acústico de muros y cielos. Se utiliza junto con material absorbente en salas de máquinas y otros recintos industriales o comerciales.",
     catalogSummary: "Revestimiento acústico metálico perforado para muros y cielos, combinado con material absorbente.",
@@ -226,6 +226,8 @@ export const products: Product[] = [
       { question: "¿El panel perforado se utiliza solo?", answer: "La ficha describe su uso junto con material absorbente para revestir muros y cielos. La composición completa se define según el recinto y el proyecto." },
       { question: "¿Qué materiales y espesores están disponibles?", answer: "El catálogo indica acero galvanizado o inoxidable y espesores de plancha de 0,5 a 1,5 mm, con perforación circular o según diseño." },
       { question: "¿Se puede cotizar con un patrón de perforación específico?", answer: "La ficha indica que la perforación puede ser circular o según diseño. Envía plano, dimensiones, material y cantidad para revisar la factibilidad." },
+      { question: "¿Es lo mismo un panel perforado que un panel acústico para cerramientos?", answer: "No. NPerfAB es un revestimiento metálico perforado que se utiliza junto con material absorbente en muros y cielos. NAislanPANEL corresponde a otra solución del catálogo, destinada a encierros y barreras acústicas. La aplicación y la composición completa deben revisarse antes de seleccionar un producto." },
+      { question: "¿Cómo cotizo paneles metálicos perforados en Santiago?", answer: "Indica si necesitas revestir un muro o un cielo, junto con dimensiones, cantidad, material y patrón de perforación cuando estén definidos. Comparte planos o fotografías disponibles y consulta qué antecedentes faltan. El precio, la configuración y las condiciones de entrega se confirman para cada proyecto." },
     ],
     specs: [
       { label: "Material", value: "Acero galvanizado / Inoxidable" },

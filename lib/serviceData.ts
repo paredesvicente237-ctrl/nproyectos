@@ -27,9 +27,10 @@ export const services: Service[] = [
     eyebrow: "Fabricación industrial",
     title: "Fabricación metalmecánica para proyectos industriales",
     description:
-      "Fabricación metalmecánica en Santiago, Chile: piezas según plano, soportes, estructuras y conjuntos soldados. Cotiza con planos, medidas, material y cantidad.",
+      "Fabricación metalmecánica en Santiago, Chile, incluyendo piezas y conjuntos en acero inoxidable. Cotiza con planos, medidas, material y cantidad.",
+    seoTitle: "Fabricación metalmecánica y acero inoxidable en Santiago",
     seoDescription:
-      "Fabricación metalmecánica en Santiago para piezas en acero inoxidable y otros metales. Integramos corte, plegado y soldadura según proyecto.",
+      "Fabricación metalmecánica a medida en Santiago. Piezas y conjuntos en acero inoxidable, corte, plegado y soldadura. Cotiza con plano o muestra.",
     summary:
       "Fabricamos piezas, soportes y estructuras metálicas para proyectos industriales a partir de planos, prototipos o requerimientos funcionales. Integramos revisión técnica, selección de materiales, corte, conformado, armado y soldadura para definir una solución fabricable.",
     image: siteAssets.goodSparks,
@@ -101,6 +102,7 @@ export const services: Service[] = [
     title: "Soldadura industrial MIG y TIG en Santiago",
     description:
       "Servicios de soldadura MIG y TIG en Santiago para acero carbono, acero inoxidable y fabricación industrial. Armado de piezas, estructuras y equipos a medida.",
+    seoTitle: "Soldadura MIG y TIG en acero inoxidable en Santiago",
     summary:
       "Realizamos armado y soldadura como parte de proyectos metalmecánicos o sobre componentes suministrados por el cliente. Elegimos el proceso de unión de acuerdo con el material, la geometría y la terminación requerida, integrándolo con corte, plegado y fabricación cuando el proyecto necesita una solución completa.",
     image: siteAssets.goodWelding,
