@@ -42,3 +42,24 @@ const sitemap = await (await fetch(new URL("/sitemap.xml", base))).text();
 assert.equal([...sitemap.matchAll(/<loc>/g)].length, 26);
 assert.ok(sitemap.includes("2026-12-11"));
 console.log("OK guía con contexto y enlace al producto; 26 URL sin páginas duplicadas y fecha actualizada");
+
+assert.ok(sitemap.includes('xmlns:image="http://www.google.com/schemas/sitemap-image/1.1"'));
+const photoPages = new Map([["/", 4], ["/servicios/corte-plegado-planchas", 3]]);
+for (const [, entry] of sitemap.matchAll(/<url>([\s\S]*?)<\/url>/g)) {
+  const path = new URL(entry.match(/<loc>(.*?)<\/loc>/)[1]).pathname;
+  const images = [...entry.matchAll(/<image:loc>(.*?)<\/image:loc>/g)].map(([, url]) => new URL(url));
+  assert.equal(images.length, photoPages.get(path) ?? 0, path);
+  if (!images.length) continue;
+  assert.equal(new Set(images.map(url => url.href)).size, images.length);
+  const html = await (await fetch(new URL(path, base))).text();
+  for (const image of images) {
+    assert.equal(image.origin, "https://www.nproyectos.cl");
+    assert.ok([...html.matchAll(/<img\b[^>]*>/g)].some(([tag]) => tag.includes(encodeURIComponent(image.pathname)) || tag.includes(image.pathname)), image.pathname);
+    const res = await fetch(new URL(image.pathname, base), { method: "HEAD" });
+    assert.equal(res.status, 200);
+    assert.match(res.headers.get("content-type") ?? "", /^image\/webp/);
+  }
+  photoPages.delete(path);
+}
+assert.equal(photoPages.size, 0);
+console.log("OK fotografías reales: sitemap, imágenes presentes en cada página y archivos WebP accesibles");
