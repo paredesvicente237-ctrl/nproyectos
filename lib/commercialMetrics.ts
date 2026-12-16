@@ -3,6 +3,7 @@ import { createHash, timingSafeEqual } from "node:crypto";
 import { neon } from "@neondatabase/serverless";
 import type { CommercialEvent, CommercialReport } from "@/lib/commercialMetricTypes";
 import { getCommercialTraffic } from "@/lib/commercialTraffic";
+import { builtInUsers, validPassword, type StoredUser } from "@/lib/cotizadorPasswords";
 
 const hash = (value: string) => createHash("sha256").update(value).digest("hex");
 export const metricsEnabled = () => process.env.COMMERCIAL_METRICS_ENABLED === "1";
@@ -38,6 +39,15 @@ export const reportKeyConfigured = () => reportUsers().length > 0;
 
 export function authorizedReport(request: Request) {
   const supplied = request.headers.get("authorization") ?? "";
+  const reportUser = (request.headers.get("x-report-user") ?? "").trim().toLowerCase();
+  if (["nicolas", "juan carlos"].includes(reportUser) && supplied.startsWith("Bearer ") && supplied.length <= 1031) {
+    let accounts: StoredUser[] = builtInUsers;
+    try {
+      if (process.env.COTIZADOR_USERS_JSON) accounts = [...accounts, ...JSON.parse(process.env.COTIZADOR_USERS_JSON)];
+    } catch { return false; }
+    const account = accounts.find(user => user.usuario.toLowerCase() === reportUser);
+    return !!account && validPassword(supplied.slice(7), account);
+  }
   const users = reportUsers();
   if (!users.length || !/^Bearer [A-Za-z0-9_-]{32,128}$/.test(supplied)) return false;
   const suppliedUserHash = Buffer.from(hash(request.headers.get("x-report-user") ?? ""), "hex");
