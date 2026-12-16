@@ -13,6 +13,7 @@ import {
   Wrench,
 } from "lucide-react";
 import TrackedQuoteLink from "@/components/TrackedQuoteLink";
+import TrackedContactLink from "@/components/TrackedContactLink";
 import VerifiedProof from "@/components/VerifiedProof";
 import LazyLoopVideo from "@/components/LazyLoopVideo";
 import ProductSolutions from "@/components/ProductSolutions";
@@ -94,7 +95,7 @@ export default function CommercialStory() {
             <p className="mt-5 max-w-[36rem] text-[15px] leading-6 text-white/82 sm:mt-7 sm:text-lg sm:leading-8">
               Corte, plegado, soldadura y fabricación metalmecánica a medida, también en acero inoxidable.
             </p>
-            <div className="mt-6 flex flex-col gap-2.5 sm:mt-8 sm:flex-row sm:items-center sm:gap-5">
+            <div className="mt-6 flex flex-col gap-2.5 sm:mt-8 sm:flex-row sm:flex-wrap sm:items-center sm:gap-4">
               <TrackedQuoteLink
                 href="/#contacto"
                 location="hero"
@@ -102,6 +103,15 @@ export default function CommercialStory() {
               >
                 Cotizar mi proyecto <ArrowRight className="h-4 w-4" aria-hidden="true" />
               </TrackedQuoteLink>
+              <TrackedContactLink
+                channel="whatsapp"
+                href={companyInfo.whatsappHref}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="inline-flex min-h-[54px] items-center justify-center gap-2 border border-white/70 bg-[#141c22]/50 px-6 text-sm font-bold text-white transition-colors hover:border-white hover:bg-white hover:text-[#141c22] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-3 focus-visible:outline-white motion-reduce:transition-none"
+              >
+                Hablar por WhatsApp <ArrowUpRight className="h-4 w-4" aria-hidden="true" />
+              </TrackedContactLink>
               <Link
                 href="/#especialidades"
                 className="inline-flex min-h-[48px] items-center justify-center gap-2 px-3 text-sm font-semibold text-white/90 transition-colors hover:text-white focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-3 focus-visible:outline-white"
