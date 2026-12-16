@@ -1,139 +1,59 @@
 "use client";
 
 import { useEffect, useState, type FormEvent } from "react";
-import type { CommercialEvent, CommercialReport } from "@/lib/commercialMetricTypes";
 
-const labels: Record<CommercialEvent, string> = {
-  form_accepted: "Formularios enviados por correo",
-  assistant_whatsapp: "Solicitudes del asesor abiertas en WhatsApp",
-  whatsapp_click: "Clics en WhatsApp directo",
-  email_click: "Clics en correo electrónico",
-  quote_click: "Clics en Cotizar",
-};
-const format = (value: number) => new Intl.NumberFormat("es-CL").format(value);
+type Row = Record<string, unknown>;
+type Report = { since: string; until: string; checkedAt: string; total: Row; days: Row[]; pages: Row[]; referrers: Row[]; countries: Row[]; devices: Row[]; browsers: Row[]; systems: Row[]; events: Row[] };
+const number = (value: unknown) => new Intl.NumberFormat("es-CL").format(Number(value) || 0);
+const dateValue = (date: Date) => date.toISOString().slice(0, 10);
+const field = (row: Row, key: string) => String(row[key] ?? (row.dimensions ? (row.dimensions as Row)[key] : undefined) ?? "—");
+const count = (row: Row) => Number(row.visitors ?? row.pageviews ?? row.count ?? 0);
 
-export default function CommercialReportPage() {
-  const [username, setUsername] = useState("vicente");
-  const [key, setKey] = useState("");
-  const [month, setMonth] = useState("");
-  const [report, setReport] = useState<CommercialReport | null>(null);
+function Breakdown({ title, rows, dimension }: { title: string; rows: Row[]; dimension: string }) {
+  return <section className="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm">
+    <h3 className="text-lg font-semibold text-slate-900">{title}</h3>
+    {rows.length ? <div className="mt-5 space-y-4">{rows.map((row, index) => {
+      const value = count(row); const max = Math.max(1, ...rows.map(count));
+      return <div key={`${dimension}-${index}`}><div className="mb-1 flex justify-between gap-4 text-sm"><span className="min-w-0 truncate text-slate-700" title={field(row, dimension)}>{field(row, dimension)}</span><strong className="tabular-nums">{number(value)}</strong></div><div className="h-2 overflow-hidden rounded-full bg-slate-100"><div className="h-full rounded-full bg-amber-500" style={{ width: `${value / max * 100}%` }} /></div></div>;
+    })}</div> : <p className="mt-4 text-sm text-slate-500">Sin datos para este período.</p>}
+  </section>;
+}
+
+export default function ReportPage() {
+  const [username, setUsername] = useState("");
+  const [password, setPassword] = useState("");
+  const [since, setSince] = useState("");
+  const [until, setUntil] = useState("");
+  const [report, setReport] = useState<Report | null>(null);
   const [error, setError] = useState("");
   const [loading, setLoading] = useState(false);
-
-  useEffect(() => {
-    const parts = new Intl.DateTimeFormat("en-CA", { timeZone: "America/Santiago", year: "numeric", month: "2-digit" }).formatToParts(new Date());
-    setMonth(`${parts.find((p) => p.type === "year")?.value}-${parts.find((p) => p.type === "month")?.value}`);
-  }, []);
-
+  useEffect(() => { const now = new Date(); setUntil(dateValue(now)); setSince(dateValue(new Date(now.getTime() - 29 * 86400000))); }, []);
   async function load(event: FormEvent) {
-    event.preventDefault();
-    setError("");
-    setReport(null);
-    setLoading(true);
+    event.preventDefault(); setLoading(true); setError(""); setReport(null);
     try {
-      const response = await fetch("/api/commercial-report", {
-        method: "POST", cache: "no-store",
-        headers: { "Content-Type": "application/json", Authorization: `Bearer ${key}`, "X-Report-User": username },
-        body: JSON.stringify({ month }),
-      });
-      const data = await response.json();
-      if (!response.ok) throw new Error(data.error || "No pudimos leer el reporte.");
-      setReport(data);
-    } catch (reason) {
-      setError(reason instanceof Error ? reason.message : "No hay conexión con el reporte.");
-    } finally { setLoading(false); }
+      const response = await fetch("/api/vercel-report", { method: "POST", cache: "no-store", headers: { "Content-Type": "application/json", Authorization: `Bearer ${password}`, "X-Report-User": username }, body: JSON.stringify({ since, until }) });
+      const result = await response.json();
+      if (!response.ok) throw new Error(result.error || "No se pudo cargar el panel.");
+      setReport(result);
+    } catch (reason) { setError(reason instanceof Error ? reason.message : "No hay conexión."); }
+    finally { setLoading(false); }
   }
-
-  return (
-    <main className="min-h-screen bg-[#f7f8f7] px-5 py-12 text-[#17232c] sm:px-10 sm:py-20">
-      <div className="mx-auto max-w-5xl">
-        <header className="mb-9 border-b border-slate-300 pb-7">
-          <p className="text-sm font-semibold text-[#a94f00]">N Proyectos · Solo para ti</p>
-          <h1 className="mt-3 text-3xl font-semibold tracking-tight sm:text-4xl">Tu web, en cifras</h1>
-          <p className="mt-3 max-w-2xl text-sm leading-6 text-slate-600">Visitas, actividad reciente y consultas por canal, en un solo lugar privado. Sin nombres, teléfonos, correos ni conversaciones.</p>
-        </header>
-        <form onSubmit={load} className="flex flex-col gap-4 rounded-xl border border-slate-200 bg-white p-5 sm:flex-row sm:flex-wrap sm:items-end sm:p-6">
-          <label className="flex min-w-0 flex-1 flex-col gap-2 text-sm font-medium">
-            Usuario
-            <input required name="username" type="text" autoComplete="username" autoCapitalize="none" spellCheck={false} maxLength={64} value={username} onChange={(event) => setUsername(event.target.value)} className="min-h-12 w-full rounded-lg border border-slate-300 px-3 text-base focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#a94f00]" />
-          </label>
-          <label className="flex min-w-0 flex-1 flex-col gap-2 text-sm font-medium">
-            Clave privada
-            <input required name="report-key" type="password" autoComplete="current-password" spellCheck={false} value={key} onChange={(event) => setKey(event.target.value)} className="min-h-12 w-full rounded-lg border border-slate-300 px-3 text-base focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#a94f00]" />
-          </label>
-          <label className="flex flex-col gap-2 text-sm font-medium">
-            Mes (hora de Chile)
-            <input required name="month" type="month" value={month} onChange={(event) => setMonth(event.target.value)} className="min-h-12 min-w-0 rounded-lg border border-slate-300 px-3 text-base focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#a94f00]" />
-          </label>
-          <button disabled={loading} type="submit" className="min-h-12 rounded-lg bg-[#17232c] px-5 text-sm font-semibold text-white hover:bg-[#324550] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#a94f00] disabled:opacity-60">{loading ? "Consultando…" : "Ver reporte"}</button>
-          {report && <button type="button" onClick={() => { setKey(""); setReport(null); setError(""); }} className="min-h-12 px-3 text-sm underline underline-offset-4 hover:text-[#a94f00] focus-visible:outline-2 focus-visible:outline-offset-2">Cerrar reporte</button>}
-        </form>
-        <p role="status" aria-live="polite" className="mt-4 text-sm text-red-800">{error}</p>
-        {!report && !error && <p className="mt-5 text-sm leading-6 text-slate-600">Ingresa tu clave para consultar. No se guarda en el navegador; al recargar tendrás que volver a ingresarla.</p>}
-        {report && (
-          <section aria-label="Resultados del mes" className="mt-8">
-            <div className="mb-6 flex flex-wrap items-center gap-3 text-sm text-slate-600">
-              <h2 className="text-xl font-semibold text-[#17232c]">Período {report.month}</h2>
-              <span>{report.environment === "production" ? "Producción" : `Pruebas: ${report.environment}`}</span>
-            </div>
-            <div className="mb-8 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-              {[
-                ["Visitantes del mes", report.traffic.visitors, "Navegadores distintos registrados en el mes seleccionado."],
-                ["Páginas vistas", report.traffic.pageViews, `${format(report.traffic.sessions)} sesiones de navegador en el mes seleccionado.`],
-                ["Visitantes de hoy", report.traffic.todayVisitors, "Día actual en Chile; independiente del mes seleccionado."],
-                ["Online ahora", report.traffic.online, "Navegadores con actividad registrada en los últimos 5 minutos (aproximado)."],
-              ].map(([label, value, description]) => <article key={String(label)} className="rounded-xl border border-slate-200 bg-white p-5">
-                <h3 className="text-sm font-medium text-slate-600">{label}</h3>
-                <p className="mt-3 text-4xl font-semibold tabular-nums text-[#17232c]">{format(Number(value))}</p>
-                <p className="mt-2 text-xs leading-5 text-slate-500">{description}</p>
-              </article>)}
-            </div>
-            <p className="mb-8 text-xs leading-5 text-slate-500">Actualizado al consultar: {new Intl.DateTimeFormat("es-CL", { timeZone: "America/Santiago", dateStyle: "short", timeStyle: "short" }).format(new Date(report.traffic.checkedAt))}. Pulsa “Ver reporte” para actualizar.</p>
-            <h2 className="mb-4 text-xl font-semibold">Consultas y oportunidades</h2>
-            <div className="grid gap-4 sm:grid-cols-2">
-              {(Object.entries(labels) as [CommercialEvent, string][]).map(([event, label]) => {
-                const row = report.totals.find((item) => item.event === event);
-                return <article key={event} className="rounded-xl border border-slate-200 bg-white p-6">
-                  <h3 className="text-sm font-medium text-slate-600">{label}</h3>
-                  <p className="mt-3 text-4xl font-semibold tabular-nums">{format(row?.actions ?? 0)}</p>
-                  <p className="mt-2 text-xs leading-5 text-slate-500">{event === "form_accepted" ? "Solicitudes aceptadas por el servicio de correo. No confirma entrega en la bandeja de ventas." : `${format(row?.sessions ?? 0)} sesiones de navegador con esta acción. No equivale a personas únicas.`}</p>
-                </article>;
-              })}
-            </div>
-            <aside className="mt-6 border-l-2 border-[#f47b00] pl-4 text-sm leading-6 text-slate-600">
-              <p>WhatsApp y correo directo miden aperturas o clics, no mensajes enviados ni cotizaciones recibidas. Una sesión puede usar más de un canal: no sumes los canales como si fueran personas distintas.</p>
-              <p className="mt-2">Las visitas y los clics solo se registran con consentimiento de medición. “Visitantes” distingue navegadores, no personas: borrar el almacenamiento o usar otro dispositivo puede generar otro visitante. “Online” no garantiza que alguien esté mirando la pantalla en este instante. El panel y el Cotizador no forman parte del conteo público.</p>
-              <p className="mt-2">Los formularios se cuentan en el servidor tras la aceptación del servicio de correo. Se consultan 90 días; el registro es de mejor esfuerzo y puede omitir acciones por bloqueos o fallos técnicos. No es directamente comparable con las cifras de Vercel, que utiliza otro método.</p>
-              <p className="mt-2">{report.firstRecordedAt ? `Primer registro disponible: ${new Intl.DateTimeFormat("es-CL", { timeZone: "America/Santiago", dateStyle: "medium" }).format(new Date(report.firstRecordedAt))}.` : "Todavía no hay registros. Esto no demuestra que no hayan existido consultas antes de activar el conteo."}</p>
-            </aside>
-            <div className="mt-8 grid gap-6 lg:grid-cols-2">
-              <div className="overflow-x-auto rounded-xl border border-slate-200 bg-white">
-                <table className="w-full text-left text-sm">
-                  <caption className="p-4 text-left font-semibold">Visitas por día</caption>
-                  <thead className="bg-slate-50"><tr><th scope="col" className="p-4">Día</th><th scope="col" className="p-4 text-right">Visitantes</th><th scope="col" className="p-4 text-right">Páginas vistas</th></tr></thead>
-                  <tbody>{report.traffic.days.map((day) => <tr key={day.day} className="border-t border-slate-200"><td className="whitespace-nowrap p-4">{day.day}</td><td className="p-4 text-right tabular-nums">{format(day.visitors)}</td><td className="p-4 text-right tabular-nums">{format(day.pageViews)}</td></tr>)}</tbody>
-                </table>
-                {report.traffic.days.length === 0 && <p className="p-4 text-sm text-slate-500">Sin visitas registradas en este período.</p>}
-              </div>
-              <div className="overflow-x-auto rounded-xl border border-slate-200 bg-white">
-                <table className="w-full text-left text-sm">
-                  <caption className="p-4 text-left font-semibold">10 páginas más vistas</caption>
-                  <thead className="bg-slate-50"><tr><th scope="col" className="p-4">Página</th><th scope="col" className="p-4 text-right">Vistas</th></tr></thead>
-                  <tbody>{report.traffic.pages.map((page) => <tr key={page.path} className="border-t border-slate-200"><td className="max-w-xs break-words p-4">{page.path}</td><td className="p-4 text-right tabular-nums">{format(page.pageViews)}</td></tr>)}</tbody>
-                </table>
-                {report.traffic.pages.length === 0 && <p className="p-4 text-sm text-slate-500">Sin páginas registradas en este período.</p>}
-              </div>
-            </div>
-            {report.days.length > 0 && <div className="mt-8 overflow-x-auto rounded-xl border border-slate-200 bg-white">
-              <table className="w-full text-left text-sm">
-                <caption className="p-4 text-left font-semibold">Actividad diaria registrada</caption>
-                <thead className="bg-slate-50"><tr><th className="p-4" scope="col">Día</th><th className="p-4" scope="col">Canal / acción</th><th className="p-4 text-right" scope="col">Cantidad</th></tr></thead>
-                <tbody>{report.days.map((row) => <tr key={`${row.day}-${row.event}`} className="border-t border-slate-200"><td className="whitespace-nowrap p-4 tabular-nums">{row.day}</td><td className="p-4">{labels[row.event]}</td><td className="p-4 text-right tabular-nums">{format(row.actions)}</td></tr>)}</tbody>
-              </table>
-            </div>}
-          </section>
-        )}
-      </div>
-    </main>
-  );
+  return <main className="min-h-screen bg-[#f5f7f8] px-5 py-10 text-slate-900 sm:px-10 lg:py-14"><div className="mx-auto max-w-7xl">
+    <header className="rounded-3xl bg-[#14212a] p-7 text-white sm:p-10"><p className="text-xs font-bold uppercase tracking-[.25em] text-amber-400">NPROYECTOS · Panel privado</p><h1 className="mt-4 text-4xl font-bold tracking-tight sm:text-5xl">Así está funcionando tu web</h1><p className="mt-4 max-w-2xl text-slate-300">Visitas, páginas, procedencia, dispositivos y acciones, directamente desde Vercel Analytics.</p></header>
+    <form onSubmit={load} className="mt-6 grid gap-4 rounded-2xl border border-slate-200 bg-white p-5 shadow-sm sm:grid-cols-2 lg:grid-cols-5 lg:items-end">
+      <label className="text-sm font-medium">Usuario<input required autoComplete="username" value={username} onChange={e => setUsername(e.target.value)} className="mt-2 h-12 w-full rounded-lg border border-slate-300 px-3" /></label>
+      <label className="text-sm font-medium">Contraseña<input required type="password" autoComplete="current-password" value={password} onChange={e => setPassword(e.target.value)} className="mt-2 h-12 w-full rounded-lg border border-slate-300 px-3" /></label>
+      <label className="text-sm font-medium">Desde<input required type="date" value={since} onChange={e => setSince(e.target.value)} className="mt-2 h-12 w-full rounded-lg border border-slate-300 px-3" /></label>
+      <label className="text-sm font-medium">Hasta<input required type="date" value={until} onChange={e => setUntil(e.target.value)} className="mt-2 h-12 w-full rounded-lg border border-slate-300 px-3" /></label>
+      <button disabled={loading} className="h-12 rounded-lg bg-amber-500 px-5 font-bold text-[#14212a] hover:bg-amber-400 disabled:opacity-50">{loading ? "Cargando…" : "Ver estadísticas"}</button>
+    </form>
+    {error && <p role="alert" className="mt-5 rounded-xl border border-red-200 bg-red-50 p-4 text-red-800">{error}</p>}
+    {!report && !error && <p className="mt-6 text-sm text-slate-600">Ingresa tus datos para consultar la información. La contraseña permanece solo en esta pestaña y se borra al cerrarla.</p>}
+    {report && <div className="mt-7 space-y-6"><div className="flex flex-wrap items-center justify-between gap-3"><p className="text-sm text-slate-600">Producción · {report.since} al {report.until} · consultado {new Intl.DateTimeFormat("es-CL", { dateStyle: "short", timeStyle: "short", timeZone: "America/Santiago" }).format(new Date(report.checkedAt))}</p><button onClick={() => { setReport(null); setPassword(""); }} className="text-sm font-semibold text-slate-700 underline">Cerrar sesión</button></div>
+      <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">{[["Visitantes", report.total.visitors, "Personas aproximadas en el período"],["Páginas vistas", report.total.pageviews, "Todas las cargas de páginas"],["Páginas por visitante", Number(report.total.visitors) ? (Number(report.total.pageviews) / Number(report.total.visitors)).toFixed(1) : "—", "Promedio de navegación"],["Eventos", report.events.reduce((sum, row) => sum + Number(row.count || 0), 0), "Acciones personalizadas"]].map(([label, value, note]) => <article key={String(label)} className="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm"><p className="text-sm text-slate-500">{String(label)}</p><p className="mt-3 text-4xl font-bold tabular-nums">{typeof value === "number" ? number(value) : String(value)}</p><p className="mt-2 text-xs text-slate-500">{String(note)}</p></article>)}</div>
+      <section className="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm"><h2 className="text-xl font-semibold">Evolución diaria</h2><div className="mt-5 flex h-48 items-end gap-1 overflow-x-auto border-b border-slate-200">{report.days.map((row, index) => { const max = Math.max(1, ...report.days.map(r => Number(r.pageviews) || 0)); return <div key={index} className="group relative min-w-[12px] flex-1 rounded-t bg-amber-500" style={{ height: `${Math.max(3, Number(row.pageviews) / max * 100)}%` }} title={`${field(row, "timestamp")}: ${number(row.pageviews)} vistas, ${number(row.visitors)} visitantes`} />; })}</div><p className="mt-3 text-xs text-slate-500">Cada barra representa las páginas vistas de un día. Pasa el cursor para ver el detalle.</p></section>
+      <div className="grid gap-5 lg:grid-cols-2"><Breakdown title="Páginas más vistas" rows={report.pages} dimension="requestPath"/><Breakdown title="De dónde llegan" rows={report.referrers} dimension="referrerHostname"/><Breakdown title="Países" rows={report.countries} dimension="country"/><Breakdown title="Dispositivos" rows={report.devices} dimension="deviceType"/><Breakdown title="Navegadores" rows={report.browsers} dimension="browserName"/><Breakdown title="Sistemas operativos" rows={report.systems} dimension="osName"/><Breakdown title="Acciones registradas" rows={report.events} dimension="eventName"/></div>
+      <p className="pb-8 text-xs leading-5 text-slate-500">Fuente: Vercel Web Analytics, entorno de producción. Los visitantes se identifican de forma anónima por día, por lo que no equivalen necesariamente a personas distintas en todo el período. La disponibilidad histórica depende del plan de Vercel.</p>
+    </div>}
+  </div></main>;
 }
