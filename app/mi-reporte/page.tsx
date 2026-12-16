@@ -39,7 +39,7 @@ export default function ReportPage() {
     finally { setLoading(false); }
   }
   return <main className="min-h-screen bg-[#f5f7f8] px-5 py-10 text-slate-900 sm:px-10 lg:py-14"><div className="mx-auto max-w-7xl">
-    <header className="rounded-3xl bg-[#14212a] p-7 text-white sm:p-10"><p className="text-xs font-bold uppercase tracking-[.25em] text-amber-400">NPROYECTOS · Panel privado</p><h1 className="mt-4 text-4xl font-bold tracking-tight sm:text-5xl">Así está funcionando tu web</h1><p className="mt-4 max-w-2xl text-slate-300">Visitas, páginas, procedencia, dispositivos y acciones, directamente desde Vercel Analytics.</p></header>
+    <header className="rounded-3xl bg-[#14212a] p-7 text-white sm:p-10"><p className="text-xs font-bold uppercase tracking-[.25em] text-amber-400">NPROYECTOS · Panel privado</p><h1 className="mt-4 text-4xl font-bold tracking-tight text-white sm:text-5xl">Así está funcionando tu web</h1><p className="mt-4 max-w-2xl text-slate-300">Visitas, páginas, procedencia, dispositivos y acciones, directamente desde Vercel Analytics.</p></header>
     <form onSubmit={load} className="mt-6 grid gap-4 rounded-2xl border border-slate-200 bg-white p-5 shadow-sm sm:grid-cols-2 lg:grid-cols-5 lg:items-end">
       <label className="text-sm font-medium">Usuario<input required autoComplete="username" value={username} onChange={e => setUsername(e.target.value)} className="mt-2 h-12 w-full rounded-lg border border-slate-300 px-3" /></label>
       <label className="text-sm font-medium">Contraseña<input required type="password" autoComplete="current-password" value={password} onChange={e => setPassword(e.target.value)} className="mt-2 h-12 w-full rounded-lg border border-slate-300 px-3" /></label>
