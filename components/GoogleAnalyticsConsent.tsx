@@ -23,13 +23,15 @@ export default function GoogleAnalyticsConsent() {
   const [choice, setChoice] = useState<ConsentChoice>(null);
   const [resolvedChoice, setResolvedChoice] = useState(false);
   const [showPreferences, setShowPreferences] = useState(false);
+  const [configuring, setConfiguring] = useState(false);
+  const [analyticsEnabled, setAnalyticsEnabled] = useState(false);
   const [gaReady, setGaReady] = useState(false);
 
   useEffect(() => {
     setChoice(readAnalyticsConsent());
     setResolvedChoice(true);
 
-    const openPreferences = () => setShowPreferences(true);
+    const openPreferences = () => { setAnalyticsEnabled(readAnalyticsConsent() === "granted"); setConfiguring(true); setShowPreferences(true); };
     window.addEventListener(OPEN_PREFERENCES_EVENT, openPreferences);
     return () => window.removeEventListener(OPEN_PREFERENCES_EVENT, openPreferences);
   }, []);
@@ -108,9 +110,10 @@ export default function GoogleAnalyticsConsent() {
     updateGoogleConsent(nextChoice);
     setChoice(nextChoice);
     setShowPreferences(false);
+    setConfiguring(false);
   };
 
-  if (!resolvedChoice || (!isValidGaMeasurementId() && !isPublicCommercialPath(pathname))) return null;
+  if (!resolvedChoice || (!showPreferences && !isPublicCommercialPath(pathname))) return null;
 
   const isOpen = showPreferences || choice === null;
   if (!isOpen) return null;
@@ -121,17 +124,24 @@ export default function GoogleAnalyticsConsent() {
       aria-live="polite"
       className="fixed bottom-20 left-3 right-3 z-[70] max-w-[22rem] border border-slate-200 bg-white p-3 text-slate-800 shadow-lg sm:bottom-6 sm:left-6 sm:right-auto sm:max-w-[34rem] sm:p-6"
     >
-      <p className="text-xs font-semibold text-slate-950 sm:text-sm">Preferencias de medición</p>
+      <p className="text-xs font-semibold text-slate-950 sm:text-sm">Cookies y privacidad</p>
       <p className="mt-1.5 text-xs leading-5 text-slate-600 sm:mt-2 sm:text-sm sm:leading-6">
         Solo si aceptas, medimos visitas, actividad reciente y clics de contacto en este sitio. Google Analytics también puede usar cookies. No enviamos nombres, mensajes ni datos de formularios a la medición. <Link href="/privacidad" className="font-semibold text-blue-800 underline underline-offset-2">Política de privacidad</Link>.
       </p>
+      {configuring && <div className="mt-4 space-y-3 text-sm">
+        <label className="flex items-center gap-2"><input type="checkbox" checked disabled /> Necesarias para el acceso seguro</label>
+        <label className="flex items-center gap-2"><input type="checkbox" checked={analyticsEnabled} onChange={e => setAnalyticsEnabled(e.target.checked)} /> Analítica y medición comercial</label>
+      </div>}
       <div className="mt-2.5 flex flex-wrap gap-2 sm:mt-4">
+        {configuring ? <button type="button" className="btn-primary" onClick={() => saveChoice(analyticsEnabled ? "granted" : "denied")}>Guardar preferencias</button> : <>
         <button type="button" onClick={() => saveChoice("granted")} className="btn-primary !min-h-9 !px-3 !py-1.5 !text-xs sm:!min-h-10 sm:!px-4 sm:!py-2">
           Aceptar medición
         </button>
         <button type="button" onClick={() => saveChoice("denied")} className="btn-outline !min-h-9 !px-3 !py-1.5 !text-xs sm:!min-h-10 sm:!px-4 sm:!py-2">
           Rechazar
         </button>
+        <button type="button" className="btn-outline" onClick={() => { setAnalyticsEnabled(choice === "granted"); setConfiguring(true); }}>Configurar</button>
+        </>}
       </div>
     </aside>
   );
