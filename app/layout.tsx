@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import localFont from "next/font/local";
-import { Analytics } from "@vercel/analytics/next";
+import PublicVercelAnalytics from "@/components/PublicVercelAnalytics";
 import { companyInfo } from "@/components/siteData";
 import GoogleAnalyticsConsent from "@/components/GoogleAnalyticsConsent";
 import CommercialTrafficTracker from "@/components/CommercialTrafficTracker";
@@ -93,7 +93,7 @@ export default function RootLayout({
     <html lang="es-CL" className={`${outfit.variable} ${dmSans.variable}`}>
       <body className="antialiased">
         {children}
-        <Analytics />
+        <PublicVercelAnalytics />
         <GoogleAnalyticsConsent />
         <CommercialTrafficTracker />
       </body>

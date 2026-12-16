@@ -42,13 +42,21 @@ export async function POST(request: Request) {
     return data(await response.json());
   }
   try {
-    const [total, days, pages, referrers, countries, devices, browsers, systems, events] = await Promise.all([
-      query("visits", "count"), query("visits", "aggregate", "day"), query("visits", "aggregate", "requestPath"),
+    const [days, pages, referrers, countries, devices, browsers, systems] = await Promise.all([
+      query("visits", "aggregate", "day"), query("visits", "aggregate", "requestPath"),
       query("visits", "aggregate", "referrerHostname"), query("visits", "aggregate", "country"),
       query("visits", "aggregate", "deviceType"), query("visits", "aggregate", "browserName"),
-      query("visits", "aggregate", "osName"), query("events", "aggregate", "eventName"),
+      query("visits", "aggregate", "osName"),
     ]);
-    return NextResponse.json({ since, until, checkedAt: new Date().toISOString(), total: total[0], days, pages, referrers, countries, devices, browsers, systems, events }, { headers: privateHeaders });
+    let events: Row[] = [];
+    let eventsAvailable = true;
+    try { events = await query("events", "aggregate", "eventName"); }
+    catch { eventsAvailable = false; }
+    const total = days.reduce<{ visitors: number; pageviews: number }>((sum, row) => ({
+      visitors: sum.visitors + Number(row.visitors || 0),
+      pageviews: sum.pageviews + Number(row.pageviews || 0),
+    }), { visitors: 0, pageviews: 0 });
+    return NextResponse.json({ since, until, checkedAt: new Date().toISOString(), total, days, pages, referrers, countries, devices, browsers, systems, events, eventsAvailable }, { headers: privateHeaders });
   } catch (error) {
     console.error("vercel_report_read_failed", error instanceof Error ? error.message : "unknown");
     return fail(error instanceof Error ? error.message : "No se pudo consultar Vercel Analytics.", 503);
