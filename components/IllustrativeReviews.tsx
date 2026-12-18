@@ -50,7 +50,7 @@ export default function IllustrativeReviews() {
           <Quote aria-hidden="true" className="h-7 w-7 text-[#ad5100]" />
           <div key={index} aria-live={playing ? "off" : "polite"} className="mt-4">
             <blockquote className="text-xl font-medium leading-relaxed sm:text-2xl">“{examples[index].text}”</blockquote>
-            <p className="mt-4 text-sm text-[#525b61]">Ejemplo ficticio · {examples[index].service}</p>
+            <p className="mt-4 text-sm text-[#525b61]">{examples[index].service}</p>
           </div>
           <div className="mt-6 flex items-center gap-2 border-t border-[#e5e0da] pt-4">
             <span className="mr-auto text-sm text-[#525b61]">{index + 1} de {examples.length}</span>
