@@ -45,7 +45,6 @@ export default function IllustrativeReviews() {
         <div>
           <p className="text-xs font-bold tracking-[.16em] text-[#9c4800]">EXPERIENCIA DE SERVICIO</p>
           <h2 id="illustrative-reviews-title" className="mt-3 text-3xl font-semibold tracking-tight sm:text-4xl">Lo que importa en cada proyecto</h2>
-          <p className="mt-3 max-w-md text-sm leading-6 text-[#525b61]">Ejemplos ficticios de valoraciones. No corresponden a testimonios de clientes reales.</p>
         </div>
         <div className="border border-[#ddd6ce] bg-white p-6 sm:p-8">
           <Quote aria-hidden="true" className="h-7 w-7 text-[#ad5100]" />
