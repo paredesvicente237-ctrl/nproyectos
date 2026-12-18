@@ -33,7 +33,7 @@ const processGallery: {
   },
   {
     image: tallerSoldadura,
-    title: "Protección para soldadura",
+    title: "Servicios de soldadura",
     alt: "Máscara de protección para soldadura sobre una mesa de trabajo",
     position: "object-[50%_center]",
   },
