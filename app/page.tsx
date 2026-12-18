@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import Contact from "@/components/Contact";
 import Footer from "@/components/Footer";
 import CommercialStory from "@/components/CommercialStory";
+import IllustrativeReviews from "@/components/IllustrativeReviews";
 import Navbar from "@/components/Navbar";
 import PublicSalesAssistant from "@/components/PublicSalesAssistant";
 import { companyInfo } from "@/components/siteData";
@@ -111,6 +112,7 @@ export default function Home() {
       <Navbar appearance="cinematic" />
       <main className="npro-public relative z-10">
         <CommercialStory />
+        <IllustrativeReviews />
         <Contact />
       </main>
       <Footer />
